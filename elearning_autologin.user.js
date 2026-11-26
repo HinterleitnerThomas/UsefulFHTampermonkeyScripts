@@ -117,14 +117,6 @@
         if (attemptsWithin('moodle', RETRY_BLOCK_MS) > 0) return log('already tried a moment ago, not retrying');
         if (attemptsWithin('moodle', 5 * 60 * 1000) >= 3) return log('tried too often in the last minutes, giving up');
 
-        // Moodle shows red alerts on the login page for harmless reasons as well
-        // (e.g. "Your session has timed out. Please log in again."), so an alert alone must not stop us.
-        // It only counts as "the login just failed" if we tried to log in shortly before.
-        if (document.querySelector('#loginerrormessage, .loginerrors, .alert-danger')
-            && attemptsWithin('moodle', 10 * 60 * 1000) > 0) {
-            return log('login page shows an error after a recent attempt');
-        }
-
         // Button "FH OÖ Login" (Hochschulangehörige) = link to the OpenID Connect auth plugin
         const link = await waitFor(() => [...document.querySelectorAll('a[href*="/auth/oidc/"]')]
             .find((a) => httpsHostOf(a.href) === location.hostname), 10 * 1000);
